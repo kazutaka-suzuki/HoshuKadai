@@ -1,0 +1,43 @@
+#include "Input.h"
+#include <DxLib.h>
+
+namespace Input {
+	//キーボード取得関連
+	const int KEY_MAX = 255;
+	char keyBuff[KEY_MAX];		
+	char keyBuffOld[KEY_MAX];	
+	char key_down[KEY_MAX];		
+	char key_up[KEY_MAX];		 
+	char Key_Keep[KEY_MAX];		
+}
+
+void Input::KeyStateUpdate()
+{
+	memcpy_s(keyBuffOld, sizeof(char) * KEY_MAX, keyBuff, sizeof(char) * KEY_MAX);
+
+	GetHitKeyStateAll(keyBuff); 
+
+	for (int i = 0; i < KEY_MAX; i++)
+	{
+		if (keyBuff[i] && keyBuffOld[i]) Key_Keep[i]++;
+		int key_xor = keyBuff[i] ^ keyBuffOld[i];	
+		if (key_xor) Key_Keep[i] = 0;
+		key_down[i] = key_xor & keyBuff[i];		
+		key_up[i] = key_xor & keyBuffOld[i];	 
+	}
+}
+
+bool Input::IsKeyUP(int keyCode)
+{
+	return(key_up[keyCode]);
+}
+
+bool Input::IsKeyDown(int keyCode)
+{
+	return(key_down[keyCode]);
+}
+
+bool Input::IsKeepKeyDown(int keyCode)
+{
+	return(Key_Keep[keyCode]);
+}
